@@ -5,6 +5,9 @@ import com.timetable_api.dto.response.SemesterResponse;
 import com.timetable_api.entity.Semester;
 import com.timetable_api.mapper.SemesterMapper;
 import com.timetable_api.service.SemesterService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -48,7 +51,7 @@ public class SemesterController {
 
     @PostMapping
     public ResponseEntity<SemesterResponse> createSemester(
-            @RequestBody SemesterRequest request) {
+           @Valid @RequestBody SemesterRequest request) {
 
         Semester createdSemester =
                 semesterService.createSemester(request);
@@ -61,7 +64,7 @@ public class SemesterController {
     @PutMapping("/{id}")
     public ResponseEntity<SemesterResponse> updateSemester(
             @PathVariable Long id,
-            @RequestBody SemesterRequest request) {
+          @Valid  @RequestBody SemesterRequest request) {
 
         Semester updatedSemester =
                 semesterService.updateSemester(id, request);

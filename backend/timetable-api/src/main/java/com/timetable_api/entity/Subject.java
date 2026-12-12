@@ -9,6 +9,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "subjects")
@@ -30,6 +36,21 @@ public class Subject {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "department_id", nullable = false)
     private Department department;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "subject_type", length = 30)
+    private SubjectType subjectType = SubjectType.THEORY;
+
+    @Column
+    private Integer credits;
+
+    @Column(name = "session_duration_periods")
+    private Integer sessionDurationPeriods = 1;
+
+    @ElementCollection
+    @CollectionTable(name = "subject_required_equipment", joinColumns = @JoinColumn(name = "subject_id"))
+    @Column(name = "equipment_name", nullable = false, length = 120)
+    private Set<String> requiredEquipment = new LinkedHashSet<>();
 
     public Subject() {
     }
@@ -53,6 +74,12 @@ public class Subject {
     public Department getDepartment() {
         return department;
     }
+    public SubjectType getSubjectType() { return subjectType; }
+    public Integer getCredits() { return credits; }
+    public Integer getSessionDurationPeriods() { return sessionDurationPeriods; }
+    public Set<String> getRequiredEquipment() {
+        return requiredEquipment == null ? Set.of() : Set.copyOf(requiredEquipment);
+    }
 
     public void setName(String name) {
         this.name = name;
@@ -68,5 +95,13 @@ public class Subject {
 
     public void setDepartment(Department department) {
         this.department = department;
+    }
+    public void setSubjectType(SubjectType subjectType) { this.subjectType = subjectType; }
+    public void setCredits(Integer credits) { this.credits = credits; }
+    public void setSessionDurationPeriods(Integer sessionDurationPeriods) { this.sessionDurationPeriods = sessionDurationPeriods; }
+    public void setRequiredEquipment(Set<String> requiredEquipment) {
+        this.requiredEquipment = requiredEquipment == null
+                ? new LinkedHashSet<>()
+                : new LinkedHashSet<>(requiredEquipment);
     }
 }

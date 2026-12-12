@@ -1,6 +1,7 @@
 package com.timetable_api.service;
 
 import com.timetable_api.entity.Department;
+import com.timetable_api.exception.ResourceNotFoundException;
 import com.timetable_api.repository.DepartmentRepository;
 import org.springframework.stereotype.Service;
 
@@ -21,7 +22,7 @@ public class DepartmentService {
 
     public Department getDepartmentById(Long id) {
         return departmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Department not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + id));
     }
 
     public Department createDepartment(Department department) {

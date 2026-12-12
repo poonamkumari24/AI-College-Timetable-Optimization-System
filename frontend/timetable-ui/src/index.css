@@ -60,6 +60,21 @@ input {
   margin-left: 16rem;
 }
 
+.rooms-labs {
+  --color-primary: #1e40af;
+  --color-primary-container: #1e40af;
+  --color-secondary: #475569;
+  --color-background: #f8fafc;
+  --color-surface-container-low: #f1f5f9;
+  --color-surface-container: #f1f5f9;
+  --color-surface-container-high: #e2e8f0;
+  --color-outline-variant: #e2e8f0;
+  --color-on-surface: #0f172a;
+  --color-on-surface-variant: #475569;
+  --color-outline: #64748b;
+  font-feature-settings: "tnum" 1, "cv02" 1, "cv03" 1, "cv04" 1;
+}
+
 .timetable-scroll {
   max-height: min(620px, calc(100vh - 19rem));
   scrollbar-gutter: stable both-edges;
@@ -104,6 +119,10 @@ input {
   }
 }
 
+.mobile-nav-backdrop {
+  display: none;
+}
+
 @media (max-width: 900px) {
   body {
     overflow: auto;
@@ -119,6 +138,9 @@ input {
     width: min(18rem, 86vw);
     box-shadow: 12px 0 30px rgba(19, 27, 46, 0.16);
   }
+  .mobile-nav-backdrop {
+    display: block;
+  }
   .desktop-sidebar.mobile-sidebar-open::after {
     content: '';
     position: fixed;
@@ -131,6 +153,12 @@ input {
   }
   .inspector {
     display: none;
+  }
+  .rooms-inspector {
+    position: fixed;
+    inset: 4rem 0 0 auto;
+    z-index: 35;
+    width: min(24rem, 92vw);
   }
 }
 

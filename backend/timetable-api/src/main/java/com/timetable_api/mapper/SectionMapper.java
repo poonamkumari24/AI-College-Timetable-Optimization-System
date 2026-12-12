@@ -14,7 +14,8 @@ public class SectionMapper {
                 section.getId(),
                 section.getName(),
                 section.getSemester().getId(),
-                section.getSemester().getSemesterNumber()
+                section.getSemester().getSemesterNumber(),
+                section.getStudentCount() == null ? 0 : section.getStudentCount()
         );
     }
 }

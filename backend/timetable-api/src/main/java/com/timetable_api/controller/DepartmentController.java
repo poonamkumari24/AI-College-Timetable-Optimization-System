@@ -8,7 +8,7 @@ import com.timetable_api.service.DepartmentService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -48,7 +48,7 @@ public class DepartmentController {
 
     @PostMapping
     public ResponseEntity<DepartmentResponse> createDepartment(
-            @RequestBody DepartmentRequest request) {
+           @Valid @RequestBody DepartmentRequest request) {
 
         Department department =
                 DepartmentMapper.toEntity(request);
@@ -64,7 +64,7 @@ public class DepartmentController {
     @PutMapping("/{id}")
     public ResponseEntity<DepartmentResponse> updateDepartment(
             @PathVariable Long id,
-            @RequestBody DepartmentRequest request) {
+           @Valid @RequestBody DepartmentRequest request) {
 
         Department department =
                 DepartmentMapper.toEntity(request);

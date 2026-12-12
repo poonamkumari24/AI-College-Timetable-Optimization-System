@@ -1,140 +1,144 @@
-import Icon from '../common/Icon'
-import { timeSlots } from '../../data/timetableData'
+const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
 
-function CourseCell({ cell, onSelect, matchesSearch }) {
-  const isTeal = cell.palette === 'teal'
-  const isPurple = cell.palette === 'purple'
-  const isSelected = cell.selected
+function dayIndex(day) {
+  const index = DAYS.indexOf(String(day).toLowerCase())
+  return index < 0 ? DAYS.length : index
+}
 
-  const mainClass = isTeal
-    ? 'border-teal-600 bg-teal-50/50'
-    : isPurple
-      ? 'border-purple-600 bg-purple-50/50'
-      : 'border-indigo-600 bg-indigo-50/40'
+function typeLabel(value) {
+  const normalized = String(value || 'THEORY').toUpperCase()
+  return normalized.replaceAll('_', ' ')
+}
 
-  const titleClass = isTeal
-    ? 'text-teal-900'
-    : isPurple
-      ? 'text-purple-900'
-      : 'text-primary'
+function isLab(value) {
+  return /LAB|PRACTICAL/i.test(String(value || ''))
+}
 
+function matchesSearch(entry, search) {
+  if (!search) return true
+  const text = [
+    entry.subjectCode,
+    entry.subjectName,
+    entry.sectionName,
+    entry.facultyName,
+    entry.roomName,
+    entry.sessionType,
+  ].join(' ').toLowerCase()
+  return text.includes(search.toLowerCase())
+}
+
+function SessionCard({ entry, search, selected, onSelect }) {
+  const lab = isLab(entry.sessionType)
+  const match = matchesSearch(entry, search)
   return (
     <button
       type="button"
-      onClick={() => onSelect(cell)}
-      aria-label={`${cell.code}${cell.room ? ` in ${cell.room}` : ''}`}
-      className={`flex min-h-0 min-w-0 flex-col p-1 text-left transition-colors ${matchesSearch ? 'opacity-100' : 'opacity-25'} ${isSelected ? 'rounded-sm bg-surface-container-high ring-2 ring-primary ring-offset-1 shadow-md' : 'bg-surface-container-lowest hover:bg-surface-container-high'}`}
+      onClick={() => onSelect(entry)}
+      title={`${entry.subjectName} · ${entry.sectionName} · ${entry.facultyName} · ${entry.roomName}`}
+      className={`flex min-w-0 flex-col gap-1 rounded-md border border-l-4 p-2 text-left transition-colors ${
+        lab ? 'border-purple-200 border-l-purple-600 bg-purple-50/80 text-purple-950'
+          : 'border-indigo-200 border-l-indigo-600 bg-indigo-50/80 text-indigo-950'
+      } ${selected ? 'ring-2 ring-primary ring-offset-1' : 'hover:bg-white'} ${match ? 'opacity-100' : 'opacity-30'}`}
     >
-      <div className={`h-full rounded-r border border-outline-variant border-l-4 p-1.5 flex flex-col justify-between ${mainClass}`}>
-        <div className="flex min-w-0 items-start justify-between gap-1">
-          <div className="min-w-0">
-            <span className={`block truncate text-label-sm font-bold ${titleClass}`}>{cell.code}</span>
-            {cell.room && <span className="block truncate text-[10px] text-on-surface-variant">{cell.room}</span>}
-          </div>
-          <div className="flex shrink-0 items-center gap-0.5">
-            {cell.locked && <Icon name="lock" className="text-xs text-amber-600" title="Slot locked" />}
-            <span className={`rounded px-1 py-0.5 text-[9px] font-semibold ${isTeal ? 'border border-teal-200 bg-teal-100 text-teal-800' : isPurple ? 'bg-purple-100 text-purple-800' : 'bg-indigo-100 text-indigo-800'}`}>
-              {cell.type}
-            </span>
-          </div>
-        </div>
-        {cell.faculty && <div className={`flex items-center justify-between text-[11px] ${isTeal ? 'text-teal-900' : 'text-secondary'}`}>
-          <span className="truncate">{cell.faculty}</span>
-          {cell.attended && <span className="ml-1 shrink-0 text-[10px] font-semibold text-emerald-700">{cell.attended}</span>}
-        </div>}
-      </div>
+      <span className="truncate text-xs font-bold">{entry.subjectCode} · {entry.subjectName}</span>
+      <span className="truncate text-[11px]">{entry.sectionName} · {entry.facultyName}</span>
+      <span className="truncate text-[10px] text-on-surface-variant">{entry.roomName}</span>
+      <span className="flex items-center justify-between gap-1 text-[10px] font-semibold">
+        <span className="truncate">{typeLabel(entry.sessionType)}</span>
+        <span className="shrink-0">{entry.durationPeriods > 1 ? `${entry.durationPeriods} periods` : ''}</span>
+      </span>
     </button>
   )
 }
 
-function LabCell({ cell, matchesSearch, onSelect }) {
-  return (
-    <button type="button" onClick={() => onSelect(cell)} aria-label={`${cell.code} lab, ${cell.time}`} className={`${cell.colSpan === 3 ? 'col-span-3' : 'col-span-2'} flex min-h-0 min-w-0 flex-col p-1 text-left transition-colors ${matchesSearch ? 'opacity-100' : 'opacity-25'} bg-surface-container-lowest hover:bg-surface-container-high`}>
-      <div className="h-full rounded-r border border-outline-variant border-l-4 border-purple-600 bg-purple-50/60 p-1.5">
-        <div className="flex h-full flex-col justify-between gap-1">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="truncate text-label-sm font-bold text-purple-900">{cell.code}</span>
-                <span className="shrink-0 rounded border border-purple-200 bg-purple-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-purple-800">Lab (2 hrs)</span>
-              </div>
-              <span className="block truncate text-[11px] text-on-surface-variant">{cell.detail}</span>
-            </div>
-            <span className="shrink-0 rounded bg-purple-200 px-1.5 py-0.5 text-[10px] font-semibold text-purple-900">{cell.time}</span>
-          </div>
-          <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-purple-950">
-            <span className="truncate">{cell.faculty}</span>
-            <span className="shrink-0 text-[10px] font-medium text-emerald-700">{cell.status}</span>
-          </div>
-        </div>
-      </div>
-    </button>
-  )
-}
+export default function TimetableMatrix({
+  entries,
+  timeSlots,
+  search,
+  onSelect,
+  selectedEntryId,
+}) {
+  const periods = [...new Map(timeSlots
+    .slice()
+    .sort((left, right) => left.periodNumber - right.periodNumber)
+    .map((slot) => [slot.periodNumber, slot])).values()]
+  const days = [...new Set(timeSlots.map((slot) => slot.dayOfWeek))]
+    .sort((left, right) => dayIndex(left) - dayIndex(right) || left.localeCompare(right))
+  const entriesByDayPeriod = new Map()
+  for (const entry of entries) {
+    const key = `${String(entry.dayOfWeek).toLowerCase()}-${entry.periodNumber}`
+    const group = entriesByDayPeriod.get(key) || []
+    group.push(entry)
+    entriesByDayPeriod.set(key, group)
+  }
+  const columns = `minmax(150px, 1fr) repeat(${Math.max(periods.length, 1)}, minmax(150px, 1fr))`
 
-function FreeCell({ cell }) {
-  return (
-    <div className="flex min-w-0 items-center justify-center bg-surface-bright p-1 text-center">
-      <div className="min-w-0">
-        <span className={`block truncate text-xs italic text-outline ${cell.sub ? 'font-semibold text-secondary' : ''}`}>{cell.text}</span>
-        {cell.sub && <span className="block truncate text-[10px] text-outline">{cell.sub}</span>}
-      </div>
-    </div>
-  )
-}
+  if (!timeSlots.length) {
+    return <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-8 text-center text-sm text-on-surface-variant">No configured time slots are available.</div>
+  }
 
-export default function TimetableMatrix({ timetable, search, onSelect, selectedCode }) {
   return (
     <div className="timetable-scroll min-w-0 max-w-full overflow-auto rounded-lg border border-outline-variant bg-surface-container-lowest shadow-sm">
-      <div className="min-w-[1450px]">
-        <div className="sticky top-0 z-10 grid grid-cols-timetable divide-x divide-outline-variant border-b border-outline-variant bg-surface-container text-label-sm font-label-sm">
-        <div className="flex flex-col items-center justify-center p-2.5 text-center">
-          <span className="font-bold">Day / Time</span>
-          <span className="text-[10px] font-normal text-on-surface-variant">08:00 - 17:00</span>
-        </div>
-        {timeSlots.map((slot) => (
-          <div key={slot.id} className={`p-2 text-center ${slot.id === 'lunch' ? 'bg-amber-50 text-amber-900' : ''}`}>
-            <div className="font-bold">{slot.label}</div>
-            <div className="text-[10px] text-on-surface-variant">{slot.sub}</div>
-          </div>
-        ))}
-        </div>
-
-        {timetable.map((row) => (
-          <div key={row.day} className="grid min-h-[94px] grid-cols-timetable divide-x divide-outline-variant border-b border-outline-variant">
-            <div className="flex flex-col items-center justify-center border-r border-outline-variant bg-surface-container-low p-2 text-center">
-              <span className="text-label-md font-bold text-on-surface">{row.day}</span>
-              <span className="text-[10px] font-normal text-on-surface-variant">{row.summary}</span>
+      <div className="min-w-[1100px]">
+        <div
+          className="sticky top-0 z-10 grid divide-x divide-outline-variant border-b border-outline-variant bg-surface-container text-center text-label-sm"
+          style={{ gridTemplateColumns: columns }}
+        >
+          <div className="sticky left-0 z-20 flex items-center justify-center bg-surface-container p-2 font-bold">Day / Time</div>
+          {periods.map((slot) => (
+            <div key={slot.periodNumber} className="p-2">
+              <div className="font-bold">Period {slot.periodNumber}</div>
+              <div className="text-[10px] text-on-surface-variant">{slot.startTime} – {slot.endTime}</div>
             </div>
+          ))}
+        </div>
 
-            {row.cells.map((cell, idx) => {
-              const searchable = `${cell.code ?? ''} ${cell.faculty ?? ''} ${cell.room ?? ''} ${cell.type ?? ''} ${cell.text ?? ''}`.toLowerCase()
-              const matchesSearch = !search || searchable.includes(search.toLowerCase())
-
-              if (cell.kind === 'lunch') {
-                return (
-                  <div key={`${row.day}-${idx}`} className="flex min-w-0 flex-col items-center justify-center border-x border-outline-variant bg-amber-50/70 p-1 text-center">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Lunch</span>
-                    <span className="text-[9px] text-amber-700">1:00-2:00 PM</span>
-                  </div>
-                )
-              }
-              if (cell.kind === 'free') return <FreeCell key={`${row.day}-${idx}`} cell={cell} />
-              if (cell.kind === 'break') {
-                return (
-                  <div key={`${row.day}-${idx}`} className="col-span-3 flex items-center justify-center border-outline-variant bg-surface-container-low/60 p-2 text-center">
-                    <div>
-                      <span className="block text-xs font-medium text-on-surface-variant">{cell.text}</span>
-                      <span className="text-[10px] text-outline">{cell.sub}</span>
-                    </div>
-                  </div>
-                )
-              }
-              if (cell.kind === 'lab') return <LabCell key={`${row.day}-${idx}`} cell={cell} matchesSearch={matchesSearch} onSelect={onSelect} />
-              return <CourseCell key={`${row.day}-${idx}`} cell={cell} onSelect={onSelect} matchesSearch={matchesSearch} />
-            })}
-          </div>
-        ))}
+        {days.map((day) => {
+          const dayEntries = entries.filter((entry) => entry.dayOfWeek.toLowerCase() === day.toLowerCase())
+          const dayCells = []
+          for (let index = 0; index < periods.length; index += 1) {
+            const slot = periods[index]
+            const key = `${day.toLowerCase()}-${slot.periodNumber}`
+            const cellEntries = entriesByDayPeriod.get(key) || []
+            const maxDuration = Math.max(1, ...cellEntries.map((entry) => entry.durationPeriods || 1))
+            const blockedByLaterStart = periods
+              .slice(index + 1, index + maxDuration)
+              .some((period) => (entriesByDayPeriod.get(`${day.toLowerCase()}-${period.periodNumber}`) || []).length > 0)
+            const span = blockedByLaterStart ? 1 : Math.min(maxDuration, periods.length - index)
+            dayCells.push(
+              <div
+                key={`${day}-${slot.periodNumber}`}
+                className="flex min-w-0 flex-col gap-1 bg-surface-bright p-1"
+                style={{ gridColumn: `${index + 2} / span ${span}` }}
+              >
+                {cellEntries.map((entry) => (
+                  <SessionCard
+                    key={entry.id}
+                    entry={entry}
+                    search={search}
+                    selected={String(entry.id) === String(selectedEntryId)}
+                    onSelect={onSelect}
+                  />
+                ))}
+                {!cellEntries.length && <span className="m-auto text-[10px] text-outline">Free</span>}
+              </div>,
+            )
+            index += span - 1
+          }
+          return (
+            <div
+              key={day}
+              className="grid min-h-24 divide-x divide-outline-variant border-b border-outline-variant"
+              style={{ gridTemplateColumns: columns }}
+            >
+              <div className="sticky left-0 z-10 flex flex-col items-center justify-center bg-surface-container-low p-2 text-center">
+                <span className="text-label-md font-bold">{day.charAt(0).toUpperCase() + day.slice(1).toLowerCase()}</span>
+                <span className="text-[10px] text-on-surface-variant">{dayEntries.length} sessions</span>
+              </div>
+              {dayCells}
+            </div>
+          )
+        })}
       </div>
     </div>
   )

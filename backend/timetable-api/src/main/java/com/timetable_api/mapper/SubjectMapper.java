@@ -16,7 +16,11 @@ public class SubjectMapper {
                 subject.getCode(),
                 subject.getWeeklyHours(),
                 subject.getDepartment().getId(),
-                subject.getDepartment().getName()
+                subject.getDepartment().getName(),
+                subject.getSubjectType() == null ? "THEORY" : subject.getSubjectType().name(),
+                subject.getCredits(),
+                subject.getSessionDurationPeriods() == null ? 1 : subject.getSessionDurationPeriods(),
+                subject.getRequiredEquipment().stream().sorted().toList()
         );
     }
 }

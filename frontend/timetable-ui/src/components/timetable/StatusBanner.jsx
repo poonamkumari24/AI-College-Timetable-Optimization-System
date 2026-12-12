@@ -1,35 +1,33 @@
 import Icon from '../common/Icon'
 
-export default function StatusBanner({ runId, softScore, onWarnings, onAiAssistant }) {
+export default function StatusBanner({ timetable, summary, validation, onWarnings }) {
+  const conflictCount = validation?.hardConflictCount ?? summary?.hardConflictCount ?? 0
+  const status = timetable?.status || 'PUBLISHED'
   return (
-    <div className="flex flex-shrink-0 items-center justify-between border-b border-outline-variant bg-surface-container-low px-6 py-2">
-      <div className="flex items-center gap-6">
-        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-100 px-2 py-0.5 text-label-sm font-bold text-emerald-800">
-          <span className="pulse-soft h-2 w-2 rounded-full bg-emerald-600" />
-          OPTIMAL (Run #{runId} - Today, 08:30 AM)
+    <div className="flex flex-shrink-0 flex-wrap items-center justify-between gap-3 border-b border-outline-variant bg-surface-container-low px-4 py-2 sm:px-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-label-sm font-bold ${
+          conflictCount ? 'border-amber-300 bg-amber-100 text-amber-900' : 'border-emerald-300 bg-emerald-100 text-emerald-800'
+        }`}>
+          <span className={`h-2 w-2 rounded-full ${conflictCount ? 'bg-amber-600' : 'bg-emerald-600'}`} />
+          {status} {timetable ? `· v${timetable.versionNumber}` : ''}
         </span>
-        <div className="hidden items-center gap-4 text-label-sm text-on-surface md:flex">
-          <div className="flex items-center gap-1.5">
-            <span className="text-on-surface-variant">Scheduled:</span>
-            <span className="font-bold">100% (48/48 Slots)</span>
-            <div className="ml-1 inline-block h-1.5 w-16 overflow-hidden rounded-full bg-outline-variant"><div className="h-full w-full rounded-full bg-emerald-600" /></div>
-          </div>
-          <div className="h-3 w-px bg-outline-variant" />
-          <div className="flex items-center gap-1"><span className="text-on-surface-variant">Hard Conflicts:</span><span className="font-bold text-emerald-700">0</span></div>
-          <div className="h-3 w-px bg-outline-variant" />
-          <div className="flex items-center gap-1"><span className="text-on-surface-variant">Soft Constraint Score:</span><span className="font-bold text-primary">{softScore.toFixed(1)} / 100</span></div>
-          <div className="h-3 w-px bg-outline-variant" />
-          <div className="flex items-center gap-1"><span className="text-on-surface-variant">Locked Slots:</span><span className="flex items-center gap-0.5 font-bold text-amber-700"><Icon name="lock" className="text-xs" /> 4</span></div>
-        </div>
+        <span className="text-sm text-on-surface-variant">
+          {summary ? `${summary.totalSessions} sessions · ${summary.sectionCount} sections` : 'Published schedule'}
+        </span>
+        <span className={`text-sm font-semibold ${conflictCount ? 'text-amber-800' : 'text-emerald-700'}`}>
+          {conflictCount} hard conflicts
+        </span>
       </div>
-      <div className="flex items-center gap-2">
-        <button onClick={onWarnings} className="hidden items-center gap-1 rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-label-sm font-medium text-amber-800 hover:bg-amber-100 sm:flex">
-          <Icon name="warning" className="text-xs" /> View 2 Soft Warnings
+      {conflictCount > 0 && (
+        <button
+          onClick={onWarnings}
+          className="flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-2 py-1 text-label-sm font-medium text-amber-800 hover:bg-amber-100"
+        >
+          <Icon name="warning" className="text-xs" />
+          View validation issues
         </button>
-        <button onClick={onAiAssistant} className="flex items-center gap-1 rounded border border-outline-variant bg-surface-container-lowest px-2.5 py-0.5 text-label-sm font-semibold text-primary shadow-sm hover:bg-surface-container">
-          <Icon name="auto_awesome" className="text-xs text-primary" /> Open AI Assistant
-        </button>
-      </div>
+      )}
     </div>
   )
 }

@@ -3,6 +3,8 @@ package com.timetable_api.controller;
 import com.timetable_api.entity.Section;
 import com.timetable_api.service.SectionService;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -50,7 +52,7 @@ public class SectionController {
 
     @PostMapping
     public ResponseEntity<SectionResponse> createSection(
-            @RequestBody SectionRequest request) {
+           @Valid @RequestBody SectionRequest request) {
 
         Section createdSection =
                 sectionService.createSection(request);
@@ -63,7 +65,7 @@ public class SectionController {
     @PutMapping("/{id}")
     public ResponseEntity<SectionResponse> updateSection(
             @PathVariable Long id,
-            @RequestBody SectionRequest request) {
+            @Valid @RequestBody SectionRequest request) {
 
         Section updatedSection =
                 sectionService.updateSection(id, request);

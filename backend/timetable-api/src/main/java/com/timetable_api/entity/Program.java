@@ -24,6 +24,9 @@ public class Program {
     @Column(nullable = false, unique = true, length = 20)
     private String code;
 
+    @Column(length = 100)
+    private String regulation;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "department_id", nullable = false)
     private Department department;
@@ -42,6 +45,7 @@ public class Program {
     public String getCode() {
         return code;
     }
+    public String getRegulation() { return regulation; }
 
     public Department getDepartment() {
         return department;
@@ -54,6 +58,7 @@ public class Program {
     public void setCode(String code) {
         this.code = code;
     }
+    public void setRegulation(String regulation) { this.regulation = regulation; }
 
     public void setDepartment(Department department) {
         this.department = department;

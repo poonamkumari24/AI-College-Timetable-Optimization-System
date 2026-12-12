@@ -1,5 +1,7 @@
 package com.timetable_api.dto.response;
 
+import java.util.List;
+
 public class SubjectResponse {
 
     private Long id;
@@ -8,6 +10,10 @@ public class SubjectResponse {
     private Integer weeklyHours;
     private Long departmentId;
     private String departmentName;
+    private String subjectType;
+    private Integer credits;
+    private Integer sessionDurationPeriods;
+    private List<String> requiredEquipment;
 
     public SubjectResponse() {
     }
@@ -18,7 +24,11 @@ public class SubjectResponse {
             String code,
             Integer weeklyHours,
             Long departmentId,
-            String departmentName) {
+            String departmentName,
+            String subjectType,
+            Integer credits,
+            Integer sessionDurationPeriods,
+            List<String> requiredEquipment) {
 
         this.id = id;
         this.name = name;
@@ -26,6 +36,10 @@ public class SubjectResponse {
         this.weeklyHours = weeklyHours;
         this.departmentId = departmentId;
         this.departmentName = departmentName;
+        this.subjectType = subjectType;
+        this.credits = credits;
+        this.sessionDurationPeriods = sessionDurationPeriods;
+        this.requiredEquipment = requiredEquipment;
     }
 
     public Long getId() {
@@ -75,4 +89,12 @@ public class SubjectResponse {
     public void setDepartmentName(String departmentName) {
         this.departmentName = departmentName;
     }
+    public String getSubjectType() { return subjectType; }
+    public Integer getCredits() { return credits; }
+    public Integer getSessionDurationPeriods() { return sessionDurationPeriods; }
+    public List<String> getRequiredEquipment() { return requiredEquipment == null ? List.of() : List.copyOf(requiredEquipment); }
+    public void setSubjectType(String subjectType) { this.subjectType = subjectType; }
+    public void setCredits(Integer credits) { this.credits = credits; }
+    public void setSessionDurationPeriods(Integer sessionDurationPeriods) { this.sessionDurationPeriods = sessionDurationPeriods; }
+    public void setRequiredEquipment(List<String> requiredEquipment) { this.requiredEquipment = requiredEquipment; }
 }

@@ -1,16 +1,14 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Sidebar from './components/layout/Sidebar'
 import Topbar from './components/layout/Topbar'
-import FilterToolbar from './components/timetable/FilterToolbar'
-import StatusBanner from './components/timetable/StatusBanner'
-import TimetableMatrix from './components/timetable/TimeTableMatrix'
-import Inspector from './components/timetable/Inspector'
-import Legend from './components/timetable/Legend'
+import TimetablePage from './components/timetable/TimetablePage'
 import Dashboard from './pages/dashboard/Dashboard'
 import FacultyManagement from './components/faculty/FacultyManagement'
-import { timetable } from './data/timetableData'
+import RoomsLabs from './components/rooms/RoomsLabs'
 import AcademicStructure from './components/academic/AcademicStructure'
+import AvailabilityPage from './components/availability/AvailabilityPage'
+import SchedulingPage from './components/scheduling/SchedulingPage'
 
 const navPaths = {
   Dashboard: '/dashboard',
@@ -55,44 +53,18 @@ function Toast({ message, onClose }) {
   )
 }
 
-function ManualClassModal({ onClose }) {
-  return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/30 p-4 backdrop-blur-[2px]">
-      <div className="w-full max-w-md rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-2xl">
-        <div className="mb-4 flex items-center justify-between"><h3 className="text-headline-md font-bold">Add Manual Class</h3><button onClick={onClose}><span className="material-symbols-outlined text-xl">close</span></button></div>
-        <div className="grid gap-3">
-          {['Course / Class', 'Faculty', 'Room'].map((label) => <label key={label} className="grid gap-1 text-sm font-semibold text-on-surface"><span>{label}</span><input className="rounded-md border border-outline-variant bg-surface-container-low px-3 py-2 font-normal outline-none focus:border-primary focus:ring-1 focus:ring-primary" placeholder={`Enter ${label.toLowerCase()}`} /></label>)}
-          <div className="grid grid-cols-2 gap-3"><label className="grid gap-1 text-sm font-semibold">Day<select className="rounded-md border border-outline-variant bg-surface-container-low px-3 py-2 font-normal"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select></label><label className="grid gap-1 text-sm font-semibold">Slot<select className="rounded-md border border-outline-variant bg-surface-container-low px-3 py-2 font-normal"><option>08:00 - 09:00</option><option>09:00 - 10:00</option><option>10:00 - 11:00</option><option>11:00 - 12:00</option><option>12:00 - 13:00</option><option>14:00 - 15:00</option><option>15:00 - 16:00</option><option>16:00 - 17:00</option></select></label></div>
-        </div>
-        <div className="mt-5 flex justify-end gap-2"><button onClick={onClose} className="rounded-md border border-outline-variant px-3 py-2 text-sm">Cancel</button><button onClick={onClose} className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary">Add Class</button></div>
-      </div>
-    </div>
-  )
-}
-
 export default function App() {
   const location = useLocation()
   const navigate = useNavigate()
   const activeNav = navLabels[location.pathname] ?? 'Timetable'
   const [search, setSearch] = useState('')
-  const [view, setView] = useState('Weekly Section View')
-  const [locked, setLocked] = useState(false)
-  const [showInspector, setShowInspector] = useState(true)
-  const [optimizing, setOptimizing] = useState(false)
-  const [runId, setRunId] = useState(1042)
-  const [softScore, setSoftScore] = useState(95.4)
   const [toast, setToast] = useState('')
-  const [showManualModal, setShowManualModal] = useState(false)
   const [showMobileNav, setShowMobileNav] = useState(false)
-
-  const filteredTimetable = useMemo(() => timetable, [])
 
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
-        setShowManualModal(false)
         setShowMobileNav(false)
-        setShowInspector(false)
       }
     }
 
@@ -106,28 +78,6 @@ export default function App() {
     window.__timetableToast = window.setTimeout(() => setToast(''), 2600)
   }
 
-  const optimize = () => {
-    if (optimizing) return
-    setOptimizing(true)
-    showToast('AI optimizer started. Re-evaluating hard and soft constraints…')
-    window.setTimeout(() => {
-      setRunId((id) => id + 1)
-      setSoftScore((score) => Math.min(99.9, score + 0.6))
-      setOptimizing(false)
-      showToast('Optimization complete: 48/48 slots scheduled with 0 hard conflicts.')
-    }, 1200)
-  }
-
-  const onSelectClass = (cell) => {
-    if (cell.code === 'DBMS (CS-501)' || cell.selected) {
-      setShowInspector(true)
-      showToast('Selected Friday • 10:00 - 11:00 AM')
-    } else {
-      setShowInspector(true)
-      showToast(`${cell.code} selected. Inspector is showing the demo assignment profile.`)
-    }
-  }
-
   const navigateTo = (item) => {
     const path = navPaths[item]
     if (!path) return
@@ -136,39 +86,69 @@ export default function App() {
     showToast(`${item} selected`)
   }
 
+  const handleDashboardAction = (action) => {
+    const destinations = {
+      generate: 'Scheduling',
+      import: 'Academic',
+      conflicts: 'Timetable',
+      assistant: 'Scheduling',
+      rebalance: 'Scheduling',
+      rooms: 'Rooms & Labs',
+      timetable: 'Timetable',
+      faculty: 'Faculty',
+      academic: 'Academic',
+      scheduling: 'Scheduling',
+      'rooms & labs': 'Rooms & Labs',
+      availability: 'Availability',
+      'ai assistant': 'AI Assistant',
+    }
+    const destination = destinations[action.toLowerCase()] ?? action
+    navigateTo(destination)
+    if (action === 'assistant') {
+      showToast('The AI Assistant service is not configured; use Scheduling for the available optimizer.')
+    } else if (action === 'import') {
+      showToast('Bulk import is not available; Academic opens the existing record-management tools.')
+    } else if (action === 'generate') {
+      showToast('Select or create a schedule draft in Scheduling to run the optimizer.')
+    }
+  }
+
+  const handleShellOptimize = () => {
+    if (activeNav === 'Scheduling') {
+      showToast('Run the CP-SAT optimizer from the active schedule draft.')
+      return
+    }
+    navigateTo('Scheduling')
+    showToast(activeNav === 'Timetable'
+      ? 'Published timetables are read-only. Create or optimize a draft in Scheduling.'
+      : 'Open Scheduling to create a draft and run the optimizer.')
+  }
+
   return (
     <div className="flex min-h-screen overflow-hidden bg-background text-on-surface">
-      <Sidebar activeNav={activeNav} onNavChange={navigateTo} onOptimize={optimize} role="Administrator" />
+      {showMobileNav && <button type="button" aria-label="Close navigation" onClick={() => setShowMobileNav(false)} className="mobile-nav-backdrop fixed inset-0 z-[35] bg-slate-950/30" />}
+      <Sidebar activeNav={activeNav} onNavChange={navigateTo} onOptimize={handleShellOptimize} onAction={showToast} mobileOpen={showMobileNav} onClose={() => setShowMobileNav(false)} />
 
       <div className="desktop-main-offset flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
-        <Topbar search={search} setSearch={setSearch} onOptimize={optimize} optimizing={optimizing} onSwitchRole={() => showToast('Role switcher opened')} onToggleNav={() => setShowMobileNav((open) => !open)} mobileNavOpen={showMobileNav} />
+        <Topbar onSearch={setSearch} onAction={showToast} onNavigate={navigateTo} onOptimize={handleShellOptimize} onOpenNavigation={() => setShowMobileNav(true)} onSwitchRole={() => showToast('Role switching requires an authentication provider, which is not configured.')} />
         {activeNav === 'Dashboard' ? (
-          <Dashboard onOptimize={optimize} onAction={(action) => showToast(`${action} action selected`)} />
+            <Dashboard onOptimize={handleShellOptimize} onAction={handleDashboardAction} search={search} />
         ) : activeNav === 'Faculty' ? (
           <FacultyManagement onNavigate={navigateTo} />
         ) : activeNav === 'Academic' ? (
           <AcademicStructure onNavigate={navigateTo} />
-        ) : activeNav !== 'Timetable' ? (
-          <SectionPage title={activeNav} />
-        ) : (
-          <>
-            <FilterToolbar view={view} setView={(next) => { setView(next); showToast(`${next} selected`) }} locked={locked} setLocked={setLocked} onExport={() => showToast('Export menu opened (PDF / Excel)')} onAdd={() => setShowManualModal(true)} />
-            <StatusBanner runId={runId} softScore={softScore} onWarnings={() => showToast('2 soft warnings: Friday late load and Monday room preference')} onAiAssistant={() => showToast('AI Assistant panel opened')} />
-
-            <div className="flex min-h-0 flex-1 overflow-hidden">
-              <main className="flex min-w-0 flex-1 flex-col overflow-auto bg-background p-4 sm:p-5">
-                <div className="mb-2 text-xs text-on-surface-variant">Current view: <span className="font-semibold text-primary">{view}</span>{locked ? ' • Timetable locked' : ''}</div>
-                <TimetableMatrix timetable={filteredTimetable} search={search} onSelect={onSelectClass} selectedCode="DBMS (CS-501)" />
-                <Legend />
-              </main>
-              {showInspector && <Inspector onClose={() => setShowInspector(false)} onRemove={() => showToast('Remove action requested')} onMove={() => showToast('Move-slot workflow opened')} />}
-            </div>
-          </>
-        )}
+        ) : activeNav === 'Rooms & Labs' ? (
+            <RoomsLabs onOptimize={handleShellOptimize} />
+        ) : activeNav === 'Availability' ? (
+            <AvailabilityPage onOptimize={handleShellOptimize} onNotify={showToast} />
+        ) : activeNav === 'Scheduling' ? (
+          <SchedulingPage onNotify={showToast} />
+        ) : activeNav === 'Timetable' ? (
+          <TimetablePage search={search} onNotify={showToast} />
+        ) : <SectionPage title={activeNav} />}
       </div>
 
       <Toast message={toast} onClose={() => setToast('')} />
-      {showManualModal && <ManualClassModal onClose={() => setShowManualModal(false)} />}
     </div>
   )
 }

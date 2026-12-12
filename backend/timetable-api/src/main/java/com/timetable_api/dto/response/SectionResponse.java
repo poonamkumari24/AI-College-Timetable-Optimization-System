@@ -6,6 +6,7 @@ public class SectionResponse {
     private String name;
     private Long semesterId;
     private Integer semesterNumber;
+    private Integer studentCount;
 
     public SectionResponse() {
     }
@@ -14,12 +15,14 @@ public class SectionResponse {
             Long id,
             String name,
             Long semesterId,
-            Integer semesterNumber) {
+            Integer semesterNumber,
+            Integer studentCount) {
 
         this.id = id;
         this.name = name;
         this.semesterId = semesterId;
         this.semesterNumber = semesterNumber;
+        this.studentCount = studentCount;
     }
 
     public Long getId() {
@@ -53,4 +56,6 @@ public class SectionResponse {
     public void setSemesterNumber(Integer semesterNumber) {
         this.semesterNumber = semesterNumber;
     }
+    public Integer getStudentCount() { return studentCount; }
+    public void setStudentCount(Integer studentCount) { this.studentCount = studentCount; }
 }

@@ -31,6 +31,9 @@ public class Section {
     @JoinColumn(name = "semester_id", nullable = false)
     private Semester semester;
 
+    @Column(name = "student_count")
+    private Integer studentCount = 0;
+
     public Section() {
     }
 
@@ -45,6 +48,7 @@ public class Section {
     public Semester getSemester() {
         return semester;
     }
+    public Integer getStudentCount() { return studentCount; }
 
     public void setName(String name) {
         this.name = name;
@@ -53,4 +57,5 @@ public class Section {
     public void setSemester(Semester semester) {
         this.semester = semester;
     }
+    public void setStudentCount(Integer studentCount) { this.studentCount = studentCount; }
 }

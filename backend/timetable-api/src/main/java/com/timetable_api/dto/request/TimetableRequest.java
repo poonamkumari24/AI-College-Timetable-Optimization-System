@@ -1,8 +1,14 @@
 package com.timetable_api.dto.request;
 
-public class TimetableRequest {
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
+public class TimetableRequest {
+     @NotBlank(message = "Academic year is required.")
+    @Size(max = 100, message = "Academic year cannot exceed 100 characters.")
     private String academicYear;
+     @NotBlank(message = "Semester is required.")
+    @Size(max = 100, message = "Semester cannot exceed 100 characters.")
     private String semester;
 
     public TimetableRequest() {

@@ -3,6 +3,7 @@ package com.timetable_api.service;
 import com.timetable_api.dto.request.SemesterRequest;
 import com.timetable_api.entity.Program;
 import com.timetable_api.entity.Semester;
+import com.timetable_api.exception.ResourceNotFoundException;
 import com.timetable_api.repository.ProgramRepository;
 import com.timetable_api.repository.SemesterRepository;
 import org.springframework.stereotype.Service;
@@ -30,17 +31,15 @@ public class SemesterService {
     public Semester getSemesterById(Long id) {
         return semesterRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Semester not found with id: " + id));
     }
 
     public Semester createSemester(SemesterRequest request) {
 
         Program program = programRepository.findById(request.getProgramId())
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Program not found with id: "
-                                        + request.getProgramId()));
+                .orElseThrow(() -> new ResourceNotFoundException(
+        "Program not found with id: " + request.getProgramId()));
 
         Semester semester = new Semester();
 
@@ -58,7 +57,7 @@ public class SemesterService {
 
         Program program = programRepository.findById(request.getProgramId())
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Program not found with id: "
                                         + request.getProgramId()));
 

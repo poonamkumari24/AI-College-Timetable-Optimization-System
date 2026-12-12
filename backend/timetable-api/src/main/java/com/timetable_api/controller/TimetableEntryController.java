@@ -3,6 +3,9 @@ package com.timetable_api.controller;
 import com.timetable_api.dto.request.TimetableEntryRequest;
 import com.timetable_api.dto.response.TimetableEntryResponse;
 import com.timetable_api.service.TimetableEntryService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,10 +26,12 @@ public class TimetableEntryController {
     }
 
     @GetMapping
-    public ResponseEntity<List<TimetableEntryResponse>> getAllEntries() {
-        return ResponseEntity.ok(
-                timetableEntryService.getAllEntries()
-        );
+    public ResponseEntity<List<TimetableEntryResponse>> getAllEntries(
+            @RequestParam(required = false) Long facultyId) {
+        if (facultyId != null) {
+            return ResponseEntity.ok(timetableEntryService.getLatestEntriesByFaculty(facultyId));
+        }
+        return ResponseEntity.ok(timetableEntryService.getAllEntries());
     }
 
     @GetMapping("/{id}")
@@ -40,7 +45,7 @@ public class TimetableEntryController {
 
     @PostMapping
     public ResponseEntity<TimetableEntryResponse> createEntry(
-            @RequestBody TimetableEntryRequest request
+           @Valid @RequestBody TimetableEntryRequest request
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(timetableEntryService.createEntry(request));
@@ -49,7 +54,7 @@ public class TimetableEntryController {
     @PutMapping("/{id}")
     public ResponseEntity<TimetableEntryResponse> updateEntry(
             @PathVariable Long id,
-            @RequestBody TimetableEntryRequest request
+            @Valid @RequestBody TimetableEntryRequest request
     ) {
         return ResponseEntity.ok(
                 timetableEntryService.updateEntry(id, request)

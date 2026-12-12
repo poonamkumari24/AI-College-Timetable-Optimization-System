@@ -16,7 +16,8 @@ public class ProgramMapper {
                 program.getName(),
                 program.getCode(),
                 program.getDepartment().getId(),
-                program.getDepartment().getName()
+                program.getDepartment().getName(),
+                program.getRegulation()
         );
     }
 }

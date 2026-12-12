@@ -7,6 +7,7 @@ public class ProgramResponse {
     private String code;
     private Long departmentId;
     private String departmentName;
+    private String regulation;
 
     public ProgramResponse() {
     }
@@ -16,13 +17,15 @@ public class ProgramResponse {
             String name,
             String code,
             Long departmentId,
-            String departmentName) {
+            String departmentName,
+            String regulation) {
 
         this.id = id;
         this.name = name;
         this.code = code;
         this.departmentId = departmentId;
         this.departmentName = departmentName;
+        this.regulation = regulation;
     }
 
     public Long getId() {
@@ -44,6 +47,7 @@ public class ProgramResponse {
     public String getDepartmentName() {
         return departmentName;
     }
+    public String getRegulation() { return regulation; }
 
     public void setId(Long id) {
         this.id = id;
@@ -64,4 +68,5 @@ public class ProgramResponse {
     public void setDepartmentName(String departmentName) {
         this.departmentName = departmentName;
     }
+    public void setRegulation(String regulation) { this.regulation = regulation; }
 }

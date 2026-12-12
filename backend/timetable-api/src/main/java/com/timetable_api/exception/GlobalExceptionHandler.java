@@ -6,11 +6,31 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import java.util.HashMap;
 import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String, String>> handleOptimisticLockingFailure(
+            OptimisticLockingFailureException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "error", "Draft changed",
+                "message", "This schedule draft was updated elsewhere. Reload it and retry your change."
+        ));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, String>> handleDataIntegrityViolation(
+            DataIntegrityViolationException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "error", "Academic record conflict",
+                "message", "This record conflicts with existing data or is still referenced by another record."
+        ));
+    }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> handleIllegalArgument(
@@ -26,32 +46,20 @@ public class GlobalExceptionHandler {
                 .body(errorResponse);
     }
 
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<Map<String, String>> handleRuntimeException(
-            RuntimeException exception) {
+@ExceptionHandler(ResourceNotFoundException.class)
+public ResponseEntity<Map<String, String>> handleResourceNotFound(
+        ResourceNotFoundException exception) {
 
-        String message = exception.getMessage();
+    Map<String, String> errorResponse = Map.of(
+            "error", "Resource not found",
+            "message", exception.getMessage()
+    );
 
-        if (message != null && message.contains("not found")) {
-            Map<String, String> errorResponse = Map.of(
-                    "error", "Resource not found",
-                    "message", message
-            );
+    return ResponseEntity
+            .status(HttpStatus.NOT_FOUND)
+            .body(errorResponse);
+}
 
-            return ResponseEntity
-                    .status(HttpStatus.NOT_FOUND)
-                    .body(errorResponse);
-        }
-
-        Map<String, String> errorResponse = Map.of(
-                "error", "Internal Server Error",
-                "message", "An unexpected server error occurred."
-        );
-
-        return ResponseEntity
-                .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(errorResponse);
-    }
     
 @ExceptionHandler(MethodArgumentNotValidException.class)
 public ResponseEntity<Map<String, String>> handleValidationException(

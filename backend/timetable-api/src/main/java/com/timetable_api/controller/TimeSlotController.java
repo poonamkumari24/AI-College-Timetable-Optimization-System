@@ -3,6 +3,8 @@ package com.timetable_api.controller;
 import com.timetable_api.entity.TimeSlot;
 import com.timetable_api.service.TimeSlotService;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -37,7 +39,7 @@ public class TimeSlotController {
 
     @PostMapping
     public ResponseEntity<TimeSlotResponse> createTimeSlot(
-            @RequestBody TimeSlotRequest request
+          @Valid  @RequestBody TimeSlotRequest request
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(timeSlotService.createTimeSlot(request));
@@ -46,7 +48,7 @@ public class TimeSlotController {
     @PutMapping("/{id}")
     public ResponseEntity<TimeSlotResponse> updateTimeSlot(
             @PathVariable Long id,
-            @RequestBody TimeSlotRequest request
+            @Valid @RequestBody TimeSlotRequest request
     ) {
         return ResponseEntity.ok(
                 timeSlotService.updateTimeSlot(id, request)

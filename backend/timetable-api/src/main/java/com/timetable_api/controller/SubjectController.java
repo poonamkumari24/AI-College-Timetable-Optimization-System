@@ -6,6 +6,9 @@ import com.timetable_api.dto.response.SubjectResponse;
 import com.timetable_api.entity.Subject;
 import com.timetable_api.mapper.SubjectMapper;
 import com.timetable_api.service.SubjectService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -43,7 +46,7 @@ public class SubjectController {
 
     @PostMapping
     public ResponseEntity<SubjectResponse> createSubject(
-            @RequestBody SubjectRequest request) {
+           @Valid @RequestBody SubjectRequest request) {
         Subject createdSubject = subjectService.createSubject(request);
 
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -53,7 +56,7 @@ public class SubjectController {
     @PutMapping("/{id}")
     public ResponseEntity<SubjectResponse> updateSubject(
             @PathVariable Long id,
-            @RequestBody SubjectRequest request) {
+           @Valid @RequestBody SubjectRequest request) {
         Subject updatedSubject =
                 subjectService.updateSubject(id, request);
 

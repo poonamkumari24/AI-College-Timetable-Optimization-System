@@ -5,6 +5,9 @@ import com.timetable_api.dto.response.ProgramResponse;
 import com.timetable_api.entity.Program;
 import com.timetable_api.mapper.ProgramMapper;
 import com.timetable_api.service.ProgramService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -47,7 +50,7 @@ public class ProgramController {
 
     @PostMapping
     public ResponseEntity<ProgramResponse> createProgram(
-            @RequestBody ProgramRequest request) {
+           @Valid @RequestBody ProgramRequest request) {
 
         Program createdProgram =
                 programService.createProgram(request);
@@ -60,7 +63,7 @@ public class ProgramController {
     @PutMapping("/{id}")
     public ResponseEntity<ProgramResponse> updateProgram(
             @PathVariable Long id,
-            @RequestBody ProgramRequest request) {
+            @Valid @RequestBody ProgramRequest request) {
 
         Program updatedProgram =
                 programService.updateProgram(id, request);

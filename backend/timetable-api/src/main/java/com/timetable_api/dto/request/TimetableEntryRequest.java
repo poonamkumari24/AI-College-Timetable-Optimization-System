@@ -1,12 +1,19 @@
 package com.timetable_api.dto.request;
 
-public class TimetableEntryRequest {
+import jakarta.validation.constraints.NotNull;
 
+public class TimetableEntryRequest {
+     @NotNull(message = "Timetable ID is required.")
     private Long timetableId;
+     @NotNull(message = "Section ID is required.")
     private Long sectionId;
+     @NotNull(message = "Subject ID is required.")
     private Long subjectId;
+     @NotNull(message = "Faculty ID is required.")
     private Long facultyId;
+     @NotNull(message = "Room ID is required.")
     private Long roomId;
+     @NotNull(message = "Time Slot ID is required.")
     private Long timeSlotId;
 
     public TimetableEntryRequest() {

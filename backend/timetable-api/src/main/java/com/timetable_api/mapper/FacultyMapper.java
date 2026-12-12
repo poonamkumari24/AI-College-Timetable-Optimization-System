@@ -16,7 +16,16 @@ public class FacultyMapper {
                 faculty.getEmployeeCode(),
                 faculty.getEmail(),
                 faculty.getDepartment().getId(),
-                faculty.getDepartment().getName()
+                faculty.getDepartment().getName(),
+                faculty.getPhone(),
+                faculty.getDesignation(),
+                faculty.getQualification(),
+                faculty.getSpecialization(),
+                faculty.getEmploymentType(),
+                faculty.getJoiningDate(),
+                faculty.getMaxWeeklyHours(),
+                faculty.getStatus(),
+                0
         );
     }
 }
